@@ -1,0 +1,28 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_TOP_DOWN()
+
+Person(jugador, "Jugador", "Usuario que interactúa con el juego.")
+
+System_Boundary(tetris_sys, "Sistema de Juego Tetris") {
+    
+    Container(input, "Controlador de Entrada", "Módulo de Eventos", "Captura los comandos del jugador (iniciar, detener, mover izquierda/derecha/abajo, rotar 90 grados).")
+    
+    Container(game_engine, "Motor del Juego (Lógica Central)", "Lógica de Negocio", "Controla la caída de tetrominos, detecta colisiones y bordes, elimina filas completas de 10 bloques y gestiona el estado de la partida.")
+    
+    Container(score_manager, "Gestor de Puntuación y Niveles", "Lógica", "Registra la puntuación (sistema Nintendo), contabiliza dobles/triples/tetrises, avanza niveles y ajusta los milisegundos de caída.")
+    
+    Container(ui, "Interfaz de Usuario (UI)", "Gráficos / Vista", "Renderiza la cuadrícula de 10x24 celdas, los tetrominos con colores brillantes, la vista previa, la rejilla visible y las estadísticas finales.")
+}
+
+Rel(jugador, input, "Envía comandos a", "Input del dispositivo")
+Rel(jugador, ui, "Visualiza la partida en", "Pantalla")
+
+Rel(input, game_engine, "Transmite acciones de movimiento, rotación y control (Start/Stop)", "Eventos internos")
+Rel(game_engine, ui, "Actualiza el estado del tablero, posiciones y próximas piezas", "Llamadas")
+Rel(game_engine, score_manager, "Notifica la cantidad de filas eliminadas a la vez", "Eventos")
+Rel(score_manager, ui, "Actualiza la visualización de puntos, nivel actual y estadísticas", "Llamadas")
+Rel(score_manager, game_engine, "Modifica la velocidad de caída (intervalo de tiempo) según el nivel", "Configuración")
+
+@enduml
